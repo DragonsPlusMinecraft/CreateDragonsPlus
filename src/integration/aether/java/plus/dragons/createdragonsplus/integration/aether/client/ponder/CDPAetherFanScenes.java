@@ -18,6 +18,7 @@
 
 package plus.dragons.createdragonsplus.integration.aether.client.ponder;
 
+import com.aetherteam.aether.api.AetherMoaTypes;
 import com.aetherteam.aether.block.AetherBlocks;
 import com.aetherteam.aether.entity.AetherEntityTypes;
 import com.aetherteam.aether.entity.passive.Moa;
@@ -28,6 +29,7 @@ import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -106,10 +108,14 @@ public class CDPAetherFanScenes {
         scene.world().modifyBlockEntity(depot, DepotBlockEntity.class, it -> it.setHeldItem(ItemStack.EMPTY));
         scene.world().createEntity(level -> {
             Moa moa = new Moa(AetherEntityTypes.MOA.get(), level);
+            var moaData = new CompoundTag();
+            moaData.putString("MoaType", AetherMoaTypes.BLUE.getId().toString());
+            moaData.putBoolean("IsBaby", true);
             AetherIncubationProcessing.findRecipe(moaEgg, level).ifPresent(recipe -> {
                 if (recipe.getTag() != null)
-                    moa.readAdditionalSaveData(recipe.getTag());
+                    moaData.merge(recipe.getTag());
             });
+            moa.readAdditionalSaveData(moaData);
             Vec3 p = util.vector().topOf(depot);
             moa.setPos(p.x, p.y, p.z);
             moa.xo = p.x;

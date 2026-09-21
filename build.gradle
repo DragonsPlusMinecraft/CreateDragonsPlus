@@ -89,6 +89,7 @@ tasks.named("jar", Jar) {
     from "LICENSING.txt"
     from "LICENSE.txt"
     from "LICENSE-CREATE.txt"
+    from "LICENSE-PONDER.txt"
     from mainRefmap
     enabledIntegrationSourceSets.each { name ->
         from sourceSets[name].output
@@ -98,6 +99,7 @@ tasks.named("jar", Jar) {
 }
 
 tasks.named("sourcesJar", Jar) {
+    from "LICENSE-PONDER.txt"
     enabledIntegrationSourceSets.each { name ->
         from sourceSets[name].allJava
     }
@@ -168,6 +170,7 @@ legacyForge {
 }
 
 repositories {
+    mavenCentral()
     maven { url "https://maven.createmod.net" } // Ponder, Flywheel
     maven { url "https://maven.ithundxr.dev/mirror" } // Registrate
     maven { url "https://maven.blamejared.com" } // JEI
@@ -184,10 +187,13 @@ repositories {
             includeGroup("com.eliotlash.mclib")
         }
     }
-    mavenCentral()
 }
 
 dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter-api:${junit_version}")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junit_version}")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:${junit_platform_version}")
+
     modImplementation(jarJar("me.fallenbreath:conditional-mixin-forge:${conditional_mixin_version}"))
 
     modCompileOnly("dev.engine-room.flywheel:flywheel-forge-api-${flywheel_minecraft_version}:${flywheel_version}")
@@ -273,6 +279,16 @@ sourceSets.main.resources {
 }
 
 legacyForge.ideSyncTask generateModMetadata
+
+legacyForge.addModdingDependenciesTo(sourceSets.test)
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    workingDir = layout.buildDirectory.dir('test-runtime').get().asFile
+    doFirst {
+        workingDir.mkdirs()
+    }
+}
 
 spotless {
     java {

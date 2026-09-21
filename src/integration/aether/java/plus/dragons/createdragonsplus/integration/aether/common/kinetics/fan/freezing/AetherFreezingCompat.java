@@ -69,6 +69,8 @@ public class AetherFreezingCompat implements StandardFanProcessingCompat<plus.dr
             // container remainders, counts and NBT) are identical.
             var inputGroups = new LinkedHashMap<List<CompoundTag>, List<ItemStack>>();
             for (var input : recipe.getIngredients().get(0).getItems()) {
+                if (input.isEmpty())
+                    continue;
                 var outputKey = AetherCookingRecipeResults.getDisplayOutputs(recipe, input).stream()
                         .map(ItemStack::serializeNBT)
                         .toList();
