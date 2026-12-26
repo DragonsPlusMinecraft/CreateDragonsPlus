@@ -302,14 +302,14 @@ public class ColoringFanProcessingType implements FanProcessingType {
         if (dye.isEmpty())
             return Optional.empty();
         var input = CraftingInput.of(2, 1, List.of(stack, dye));
-        var result = findAutomaticColoringCraftingResult(input, dye, level, 1);
+        var result = findAutomaticColoringCraftingResult(input, stack, dye, level, 1);
         if (result.isPresent())
             return Optional.of(new AutomaticColoringResult(result.get(), ColoringRecipeParams.DYE_ITEM_FLUID_AMOUNT));
         // 1 Dye + 8 Colorless = 8 Dyed
         var items = NonNullList.withSize(9, stack);
         items.set(4, dye);
         input = CraftingInput.of(3, 3, items);
-        result = findAutomaticColoringCraftingResult(input, dye, level, 8);
+        result = findAutomaticColoringCraftingResult(input, stack, dye, level, 8);
         if (result.isPresent()) {
             var craftingResult = result.get();
             craftingResult.setCount(1);
@@ -352,8 +352,8 @@ public class ColoringFanProcessingType implements FanProcessingType {
         return Optional.of(new DyeFluidMixingResult(nonEmptyOutputs, dyeFluidAmount));
     }
 
-    private static Optional<ItemStack> findAutomaticColoringCraftingResult(CraftingInput input, ItemStack dye, Level level,
-            int resultCount) {
+    private static Optional<ItemStack> findAutomaticColoringCraftingResult(CraftingInput input, ItemStack source,
+            ItemStack dye, Level level, int resultCount) {
         for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
             var recipe = holder.value();
             if (isIgnoredAutomaticColoringRecipe(recipe))
@@ -362,8 +362,11 @@ public class ColoringFanProcessingType implements FanProcessingType {
                 if (!recipe.matches(input, level))
                     continue;
                 var result = recipe.assemble(input, level.registryAccess());
-                if (result != null && !result.isEmpty() && result.getCount() == resultCount && !result.is(dye.getItem()))
-                    return Optional.of(result);
+                if (result == null || result.isEmpty() || result.getCount() != resultCount)
+                    continue;
+                if (result.is(dye.getItem()) || ItemStack.isSameItemSameComponents(source, result))
+                    continue;
+                return Optional.of(result);
             } catch (RuntimeException exception) {
                 if (FAILED_AUTOMATIC_COLORING_RECIPES.add(holder.id())) {
                     LOGGER.warn("Crafting recipe {} threw while probing an automatic Bulk Coloring input; ignoring that probe",
