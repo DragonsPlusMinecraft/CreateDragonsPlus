@@ -103,6 +103,12 @@ Example:
 
 Vanilla dye variants can recolor vanilla-colorable entities such as sheep, shulkers, cat collars, and wolf collars. Non-vanilla dye variants still process items and armor through matching recipes, but they do not force vanilla entity dye colors unless the variant declares a vanilla fallback.
 
+### Automated Coloring
+
+The Mechanical Mixer can use Dye Fluid in a Basin. For automatic recipes that normally dye eight identical items with one dye, the mixer prefers four matching items and 125 mB per cycle. Items must have the same components. Eight terracotta therefore cost 250 mB, and 32 cost one bucket. JEI shows the batch and single-item recipes separately.
+
+If a full batch is unavailable, the mixer can process one item for 32 mB. Feed groups of four for the exact ratio. An automatic one-to-one recipe costs 250 mB. Explicit `create_dragons_plus:coloring` recipes retain their `dye_fluid_amount` (32 mB by default), and compatibility recipes keep their original costs. Fan processing is unchanged.
+
 ### Bulk Freezing
 
 `Bulk Freezing` is the fan recipe type `create_dragons_plus:freezing`.
