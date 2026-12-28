@@ -309,18 +309,13 @@ public class ColoringFanProcessingType implements FanProcessingType {
         var input = craftingInput(2, 1, List.of(stack, dye));
         var result = findAutomaticColoringCraftingResult(input, dye, level, 1);
         if (result.isPresent())
-            return Optional.of(new AutomaticColoringResult(result.get(), ColoringRecipeParams.DYE_ITEM_FLUID_AMOUNT));
+            return Optional.of(new AutomaticColoringResult(result.get(), false));
         // 1 Dye + 8 Colorless = 8 Dyed
         var items = NonNullList.withSize(9, stack);
         items.set(4, dye);
         input = craftingInput(3, 3, items);
-        result = findAutomaticColoringCraftingResult(input, dye, level, 8);
-        if (result.isPresent()) {
-            var craftingResult = result.get();
-            craftingResult.setCount(1);
-            return Optional.of(new AutomaticColoringResult(craftingResult, ColoringRecipeParams.DEFAULT_DYE_FLUID_AMOUNT));
-        }
-        return Optional.empty();
+        return findAutomaticColoringCraftingResult(input, dye, level, ColoringRecipeParams.AUTOMATIC_BULK_RECIPE_INPUTS)
+                .map(output -> new AutomaticColoringResult(output.copyWithCount(1), true));
     }
 
     public Optional<DyeFluidMixingResult> processForDyeFluidMixing(ItemStack stack, Level level) {
@@ -331,22 +326,23 @@ public class ColoringFanProcessingType implements FanProcessingType {
                 CDPRecipes.COLORING.getType(), coloringInput, level);
         if (coloringRecipe.isPresent()) {
             var recipe = coloringRecipe.get();
-            return createDyeFluidMixingResult(input, recipe.getRollableResults(), recipe.getDyeFluidAmount());
+            return createDyeFluidMixingResult(input, recipe.getRollableResults(), recipe.getDyeFluidAmount(), false);
         }
 
         var compatResult = CDPIntegrationContributions.getColoringProcessingOutputsByCompat(this.variant, input, level);
         if (compatResult.isPresent()) {
-            return createDyeFluidMixingResult(input, compatResult.get(), ColoringRecipeParams.DEFAULT_DYE_FLUID_AMOUNT);
+            return createDyeFluidMixingResult(input, compatResult.get(), ColoringRecipeParams.DEFAULT_DYE_FLUID_AMOUNT, false);
         }
 
         return getAutomaticColoringResult(input, level)
                 .flatMap(result -> createDyeFluidMixingResult(input,
                         List.of(new ProcessingOutput(result.result().copy(), 1)),
-                        result.dyeFluidAmount()));
+                        result.bulk() ? ColoringRecipeParams.DEFAULT_DYE_FLUID_AMOUNT : ColoringRecipeParams.DYE_ITEM_FLUID_AMOUNT,
+                        result.bulk()));
     }
 
     private static Optional<DyeFluidMixingResult> createDyeFluidMixingResult(ItemStack input,
-            List<ProcessingOutput> outputs, int dyeFluidAmount) {
+            List<ProcessingOutput> outputs, int dyeFluidAmount, boolean automaticBulk) {
         var nonEmptyOutputs = outputs.stream()
                 .filter(output -> !output.getStack().isEmpty())
                 .toList();
@@ -356,7 +352,7 @@ public class ColoringFanProcessingType implements FanProcessingType {
                 .map(ProcessingOutput::getStack)
                 .anyMatch(output -> ItemStack.isSameItemSameTags(input, output)))
             return Optional.empty();
-        return Optional.of(new DyeFluidMixingResult(nonEmptyOutputs, dyeFluidAmount));
+        return Optional.of(new DyeFluidMixingResult(nonEmptyOutputs, dyeFluidAmount, automaticBulk));
     }
 
     private static Optional<ItemStack> findAutomaticColoringCraftingResult(CraftingContainer input, ItemStack dye, Level level,
@@ -530,17 +526,21 @@ public class ColoringFanProcessingType implements FanProcessingType {
         return this.processByCrafting(stack, level);
     }
 
-    public record DyeFluidMixingResult(List<ProcessingOutput> outputs, int dyeFluidAmount) {
+    public record DyeFluidMixingResult(List<ProcessingOutput> outputs, int dyeFluidAmount, boolean automaticBulk) {
+        public DyeFluidMixingResult(List<ProcessingOutput> outputs, int dyeFluidAmount) {
+            this(outputs, dyeFluidAmount, false);
+        }
+
         public DyeFluidMixingResult {
             outputs = List.copyOf(outputs);
         }
     }
 
-    private record AutomaticColoringResult(ItemStack result, int dyeFluidAmount) {
-        private static final AutomaticColoringResult EMPTY = new AutomaticColoringResult(ItemStack.EMPTY, 0);
+    private record AutomaticColoringResult(ItemStack result, boolean bulk) {
+        private static final AutomaticColoringResult EMPTY = new AutomaticColoringResult(ItemStack.EMPTY, false);
 
         private AutomaticColoringResult copy() {
-            return result.isEmpty() ? EMPTY : new AutomaticColoringResult(result.copy(), dyeFluidAmount);
+            return result.isEmpty() ? EMPTY : new AutomaticColoringResult(result.copy(), bulk);
         }
     }
 }

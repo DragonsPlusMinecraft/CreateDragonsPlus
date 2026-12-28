@@ -29,6 +29,7 @@ import com.simibubi.create.foundation.item.ItemHelper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import mezz.jei.api.forge.ForgeTypes;
@@ -42,10 +43,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import plus.dragons.createdragonsplus.common.CDPCommon;
-import plus.dragons.createdragonsplus.common.fluids.dye.DyeVariant;
 import plus.dragons.createdragonsplus.common.fluids.dye.DyeVariantRegistry;
 import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.ColoringRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.ColoringRecipeParams;
@@ -135,67 +136,64 @@ public class FanColoringCategory extends ProcessingViaFanCategory<ColoringRecipe
     @Deprecated
     protected void renderAttachedBlock(GuiGraphics graphics) {}
 
+    record ColoringEntry(ColoringRecipe recipe, boolean automaticBulk) {}
+
     public static List<ColoringRecipe> getAllRecipes() {
+        return getRecipeEntries().stream().map(ColoringEntry::recipe).toList();
+    }
+
+    static List<ColoringEntry> getRecipeEntries() {
         var level = CDPJeiPlugin.getLevel();
         var manager = CDPJeiPlugin.getRecipeManager();
         var recipes = new ArrayList<>(manager.<ColoringRecipeWrapper, ColoringRecipe>getAllRecipesFor(CDPRecipes.COLORING.getType()));
         CDPIntegrationContributions.gatherColoringJeiRecipes(manager, recipes);
-        for (var crafting : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
-            if (crafting.isSpecial())
-                continue;
+        var entries = new ArrayList<ColoringEntry>();
+        var covered = new HashMap<ResourceLocation, List<Ingredient>>();
+        for (var recipe : recipes) {
+            entries.add(new ColoringEntry(recipe, false));
+            covered.computeIfAbsent(recipe.getColor(), color -> new ArrayList<>()).addAll(recipe.getIngredients());
+        }
+        // Match the mixer's lookup order: explicit and compatibility recipes, then one-to-one, then bulk.
+        var craftingRecipes = manager.getAllRecipesFor(RecipeType.CRAFTING).stream()
+                .filter(recipe -> !recipe.isSpecial())
+                .filter(recipe -> recipe.getIngredients().size() == 2 || recipe.getIngredients().size() == 9)
+                .sorted(Comparator.comparingInt(recipe -> recipe.getIngredients().size()))
+                .toList();
+        for (var crafting : craftingRecipes) {
             var ingredients = crafting.getIngredients();
             var result = crafting.getResultItem(level.registryAccess());
-            if (crafting.canCraftInDimensions(2, 1) && ingredients.size() == 2 && result.getCount() == 1) {
-                for (var variant : DyeVariantRegistry.all()) {
-                    convert2x1(new ResourceLocation(crafting.getId().getNamespace(), crafting.getId().getPath() + "_as_coloring"),
-                            variant, ingredients, result).ifPresent(recipes::add);
-                }
-            } else if (crafting.canCraftInDimensions(3, 3) && ingredients.size() == 9 && result.getCount() == 8) {
-                for (var variant : DyeVariantRegistry.all()) {
-                    convert3x3(new ResourceLocation(crafting.getId().getNamespace(), crafting.getId().getPath() + "_as_coloring"),
-                            variant, ingredients, result).ifPresent(recipes::add);
-                }
+            boolean bulk = ingredients.size() == 9 && crafting.canCraftInDimensions(3, 3)
+                    && result.getCount() == ColoringRecipeParams.AUTOMATIC_BULK_RECIPE_INPUTS;
+            boolean single = ingredients.size() == 2 && crafting.canCraftInDimensions(2, 1) && result.getCount() == 1;
+            if (!bulk && !single)
+                continue;
+            for (var variant : DyeVariantRegistry.all()) {
+                var dye = variant.dyeItemStack();
+                if (dye.isEmpty() || result.is(dye.getItem()))
+                    continue;
+                if (bulk && crafting instanceof ShapedRecipe && !ingredients.get(4).test(dye))
+                    continue;
+                var previous = covered.computeIfAbsent(variant.id(), color -> new ArrayList<>());
+                findDyeable(ingredients, dye, result, previous).ifPresent(input -> {
+                    var id = crafting.getId().withSuffix("_as_coloring");
+                    var recipe = ColoringRecipe.builder(id, variant.id())
+                            .require(input)
+                            .output(result.copyWithCount(1))
+                            .dyeFluidAmount(bulk ? ColoringRecipeParams.DEFAULT_DYE_FLUID_AMOUNT : ColoringRecipeParams.DYE_ITEM_FLUID_AMOUNT)
+                            .build();
+                    entries.add(new ColoringEntry(recipe, bulk));
+                    previous.add(input);
+                });
             }
         }
-        recipes.removeIf(recipe -> !CDPFluids.DYES_BY_VARIANT.containsKey(recipe.getColor()));
-        recipes.sort(Comparator
-                .comparingInt((ColoringRecipe recipe) -> DyeVariantRegistry.creativeModeTabIndex(recipe.getColor()))
-                .thenComparing(ColoringRecipe::getId));
-        return recipes;
+        entries.removeIf(entry -> !CDPFluids.DYES_BY_VARIANT.containsKey(entry.recipe().getColor()));
+        entries.sort(Comparator
+                .<ColoringEntry>comparingInt(entry -> DyeVariantRegistry.creativeModeTabIndex(entry.recipe().getColor()))
+                .thenComparing(entry -> entry.recipe().getId()));
+        return entries;
     }
 
-    private static Optional<ColoringRecipe> convert2x1(ResourceLocation id, DyeVariant variant, List<Ingredient> ingredients, ItemStack result) {
-        var dye = variant.dyeItemStack();
-        if (dye.isEmpty() || result.is(dye.getItem()))
-            return Optional.empty();
-        int dyePos;
-        if (ingredients.get(0).test(dye)) dyePos = 0;
-        else if (ingredients.get(1).test(dye)) dyePos = 1;
-        else return Optional.empty();
-        var in = ingredients.get(dyePos == 0 ? 1 : 0);
-        if (Arrays.stream(in.getItems()).anyMatch(i -> i.is(CDPItems.MOD_TAGS.notApplicableColoring))) {
-            var fi = Arrays.stream(in.getItems()).filter(i -> !i.is(CDPItems.MOD_TAGS.notApplicableColoring));
-            if (fi.findAny().isEmpty()) return Optional.empty();
-            var recipe = ColoringRecipe.builder(id, variant.id())
-                    .require(Ingredient.of(fi))
-                    .output(result)
-                    .dyeFluidAmount(ColoringRecipeParams.DYE_ITEM_FLUID_AMOUNT)
-                    .build();
-            return Optional.of(recipe);
-        } else {
-            var recipe = ColoringRecipe.builder(id, variant.id())
-                    .require(in)
-                    .output(result)
-                    .dyeFluidAmount(ColoringRecipeParams.DYE_ITEM_FLUID_AMOUNT)
-                    .build();
-            return Optional.of(recipe);
-        }
-    }
-
-    private static Optional<ColoringRecipe> convert3x3(ResourceLocation id, DyeVariant variant, List<Ingredient> ingredients, ItemStack result) {
-        var dye = variant.dyeItemStack();
-        if (dye.isEmpty() || result.is(dye.getItem()))
-            return Optional.empty();
+    private static Optional<Ingredient> findDyeable(List<Ingredient> ingredients, ItemStack dye, ItemStack result, List<Ingredient> previous) {
         Ingredient dyeable = null;
         boolean hasDye = false;
         for (var ingredient : ingredients) {
@@ -213,29 +211,16 @@ public class FanColoringCategory extends ProcessingViaFanCategory<ColoringRecipe
         }
         if (!hasDye || dyeable == null)
             return Optional.empty();
-        if (Arrays.stream(dyeable.getItems()).anyMatch(i -> i.is(CDPItems.MOD_TAGS.notApplicableColoring))) {
-            var fi = Arrays.stream(dyeable.getItems()).filter(i -> !i.is(CDPItems.MOD_TAGS.notApplicableColoring));
-            if (fi.findAny().isEmpty()) return Optional.empty();
-            var recipe = ColoringRecipe.builder(id, variant.id())
-                    .require(Ingredient.of(fi))
-                    .output(copyWithCount(result, 1))
-                    .dyeFluidAmount(ColoringRecipeParams.DEFAULT_DYE_FLUID_AMOUNT)
-                    .build();
-            return Optional.of(recipe);
-        } else {
-            var recipe = ColoringRecipe.builder(id, variant.id())
-                    .require(dyeable)
-                    .output(copyWithCount(result, 1))
-                    .dyeFluidAmount(ColoringRecipeParams.DEFAULT_DYE_FLUID_AMOUNT)
-                    .build();
-            return Optional.of(recipe);
-        }
-    }
 
-    private static ItemStack copyWithCount(ItemStack stack, int count) {
-        ItemStack copy = stack.copy();
-        copy.setCount(count);
-        return copy;
+        var items = dyeable.getItems();
+        var allowed = Arrays.stream(items)
+                .filter(stack -> !stack.is(CDPItems.MOD_TAGS.notApplicableColoring))
+                .filter(stack -> !ItemStack.isSameItemSameTags(stack, result))
+                .filter(stack -> previous.stream().noneMatch(ingredient -> ingredient.test(stack)))
+                .toList();
+        if (allowed.isEmpty())
+            return Optional.empty();
+        return Optional.of(allowed.size() == items.length ? dyeable : Ingredient.of(allowed.stream()));
     }
 
     protected static class Icon extends FanProcessingIcon {

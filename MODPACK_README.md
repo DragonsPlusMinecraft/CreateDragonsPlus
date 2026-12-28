@@ -79,6 +79,18 @@ Each variant gets matching fluid and block catalyst tags at
 contains the CDP dye source and flowing fluids. The 16 vanilla-color tags also contain optional
 Create: Garnished mastic resin source and flowing fluids.
 
+### Automated Coloring
+
+The Mechanical Mixer can use Dye Fluid in a Basin. For automatic recipes that dye eight identical
+items with one dye, the mixer prefers four matching items and 125 mB per cycle. Items must have
+the same NBT. Eight terracotta cost 250 mB and 32 cost one bucket. JEI shows the batch and
+single-item recipes separately.
+
+If a full batch is unavailable, the mixer can process one item for 32 mB. Feed groups of four for
+the exact ratio. Automatic one-to-one recipes cost 250 mB. Explicit `create_dragons_plus:coloring`
+recipes retain their `dye_fluid_amount` (32 mB by default), and compatibility recipes keep their
+original costs. Fan processing is unchanged.
+
 ### Bulk Freezing
 
 `Bulk Freezing` uses `create_dragons_plus:freezing` and Create 6.0.8 processing-recipe JSON. The

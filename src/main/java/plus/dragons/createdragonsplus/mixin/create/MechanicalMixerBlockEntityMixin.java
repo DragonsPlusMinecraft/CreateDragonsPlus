@@ -107,10 +107,20 @@ public abstract class MechanicalMixerBlockEntityMixin extends BasinOperatingBloc
                 if (input.isEmpty() || !seen.add(ItemStackKey.of(input)))
                     continue;
                 DyeFluidMixingRecipes.create(variant, input, level).ifPresent(recipe -> {
-                    if (matchBasinRecipe(recipe))
+                    var batch = DyeFluidMixingRecipes.getBatch(recipe);
+                    if (batch.isPresent() && matchBasinRecipe(batch.get()))
+                        matchingRecipes.add(batch.get());
+                    else if (matchBasinRecipe(recipe))
                         matchingRecipes.add(recipe);
                 });
             }
         }
+    }
+
+    @Inject(method = "continueWithPreviousRecipe", at = @At("HEAD"))
+    private void continueWithPreviousRecipe$preferFullDyeBatch(CallbackInfoReturnable<Boolean> cir) {
+        var batch = DyeFluidMixingRecipes.getBatch(currentRecipe);
+        if (batch.isPresent() && matchBasinRecipe(batch.get()))
+            currentRecipe = batch.get();
     }
 }

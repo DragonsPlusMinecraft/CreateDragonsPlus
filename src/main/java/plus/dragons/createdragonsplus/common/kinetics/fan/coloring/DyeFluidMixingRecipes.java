@@ -23,11 +23,15 @@ import com.simibubi.create.content.processing.basin.BasinRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeParams;
-import com.simibubi.create.foundation.fluid.FluidIngredient;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.common.crafting.StrictNBTIngredient;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import plus.dragons.createdragonsplus.common.CDPCommon;
@@ -38,6 +42,9 @@ import plus.dragons.createdragonsplus.config.CDPConfig;
 
 public final class DyeFluidMixingRecipes {
     private static final int MAX_ITEM_OUTPUTS = 4;
+    private static final int BATCH_SIZE = 4;
+    private static final int BATCH_FLUID_AMOUNT = ColoringRecipeParams.DYE_ITEM_FLUID_AMOUNT * BATCH_SIZE
+            / ColoringRecipeParams.AUTOMATIC_BULK_RECIPE_INPUTS;
 
     private DyeFluidMixingRecipes() {}
 
@@ -58,26 +65,70 @@ public final class DyeFluidMixingRecipes {
         return processingType.get()
                 .processForDyeFluidMixing(input, level)
                 .filter(result -> result.outputs().size() <= MAX_ITEM_OUTPUTS)
-                .map(result -> new ProcessingRecipeBuilder<>(MixingRecipe::new, runtimeRecipeId(variant))
-                        .withItemIngredients(StrictNBTIngredient.of(copyWithCount(input, 1)))
-                        .withFluidIngredients(FluidIngredient.fromTag(fluidTag, result.dyeFluidAmount()))
-                        .withItemOutputs(result.outputs().toArray(ProcessingOutput[]::new))
-                        .build());
+                .map(result -> {
+                    var id = runtimeRecipeId(variant);
+                    var ingredient = StrictNBTIngredient.of(input.copyWithCount(1));
+                    var output = result.outputs().get(0).getStack();
+                    ProcessingRecipeBuilder.ProcessingRecipeFactory<MixingRecipe> factory = MixingRecipe::new;
+                    if (result.automaticBulk() && output.getMaxStackSize() >= BATCH_SIZE) {
+                        var batch = buildBatch(new ProcessingRecipeBuilder<>(MixingRecipe::new, id.withSuffix("_batch")),
+                                ingredient, fluidTag, output);
+                        factory = params -> new SingleItemRecipe(params, batch);
+                    }
+                    return new ProcessingRecipeBuilder<>(factory, id)
+                            .require(ingredient)
+                            .require(fluidTag, result.dyeFluidAmount())
+                            .withItemOutputs(result.outputs().toArray(ProcessingOutput[]::new))
+                            .build();
+                });
+    }
+
+    private static MixingRecipe buildBatch(ProcessingRecipeBuilder<? extends MixingRecipe> builder,
+            Ingredient ingredient, TagKey<Fluid> fluidTag, ItemStack output) {
+        for (int i = 0; i < BATCH_SIZE; i++)
+            builder.require(ingredient);
+        return builder.require(fluidTag, BATCH_FLUID_AMOUNT)
+                .output(output.copyWithCount(BATCH_SIZE))
+                .build();
+    }
+
+    @Internal
+    public static Optional<MixingRecipe> getBatch(Recipe<?> recipe) {
+        return recipe instanceof SingleItemRecipe single ? Optional.of(single.batch) : Optional.empty();
     }
 
     public static Optional<BasinRecipe> createJeiRecipe(ColoringRecipe coloringRecipe) {
+        return createJeiRecipe(coloringRecipe, false);
+    }
+
+    @Internal
+    public static Stream<BasinRecipe> createJeiRecipes(ColoringRecipe coloringRecipe, boolean automaticBulk) {
+        var single = createJeiRecipe(coloringRecipe).stream();
+        return automaticBulk ? Stream.concat(createJeiRecipe(coloringRecipe, true).stream(), single) : single;
+    }
+
+    private static Optional<BasinRecipe> createJeiRecipe(ColoringRecipe coloringRecipe, boolean batch) {
         var fluidTag = CDPFluids.COMMON_TAGS.dyesByVariant.get(coloringRecipe.getColor());
-        if (fluidTag == null || coloringRecipe.getRollableResults().size() > MAX_ITEM_OUTPUTS)
+        if (fluidTag == null || coloringRecipe.getRollableResults().isEmpty() || coloringRecipe.getRollableResults().size() > MAX_ITEM_OUTPUTS)
             return Optional.empty();
 
         var recipeId = jeiRecipeId(coloringRecipe.getId(), coloringRecipe.getColor());
+        if (batch)
+            recipeId = recipeId.withPrefix("batch/");
         var builder = new ProcessingRecipeBuilder<>(
-                params -> new JeiMixingRecipe(params, coloringRecipe.getColor()), recipeId)
-                        .withItemIngredients(coloringRecipe.getIngredients())
-                        .withFluidIngredients(FluidIngredient.fromTag(fluidTag, coloringRecipe.getDyeFluidAmount()))
-                        .withItemOutputs(coloringRecipe.getRollableResults()
-                                .toArray(ProcessingOutput[]::new));
-        BasinRecipe recipe = builder.build();
+                params -> new JeiMixingRecipe(params, coloringRecipe.getColor()), recipeId);
+        BasinRecipe recipe;
+        if (batch) {
+            var output = coloringRecipe.getRollableResults().get(0).getStack();
+            if (output.getMaxStackSize() < BATCH_SIZE)
+                return Optional.empty();
+            recipe = buildBatch(builder, coloringRecipe.getIngredients().get(0), fluidTag, output);
+        } else {
+            recipe = builder.withItemIngredients(coloringRecipe.getIngredients())
+                    .require(fluidTag, coloringRecipe.getDyeFluidAmount())
+                    .withItemOutputs(coloringRecipe.getRollableResults().toArray(ProcessingOutput[]::new))
+                    .build();
+        }
         return Optional.of(recipe);
     }
 
@@ -103,10 +154,13 @@ public final class DyeFluidMixingRecipes {
                 + coloringRecipeId.getPath());
     }
 
-    private static ItemStack copyWithCount(ItemStack stack, int count) {
-        ItemStack copy = stack.copy();
-        copy.setCount(count);
-        return copy;
+    private static final class SingleItemRecipe extends MixingRecipe {
+        private final MixingRecipe batch;
+
+        private SingleItemRecipe(ProcessingRecipeParams params, MixingRecipe batch) {
+            super(params);
+            this.batch = batch;
+        }
     }
 
     private static final class JeiMixingRecipe extends MixingRecipe {

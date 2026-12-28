@@ -71,9 +71,8 @@ public class AutomatedColoringCategory extends BasinCategory {
     }
 
     private static List<BasinRecipe> getAllRecipes() {
-        return FanColoringCategory.getAllRecipes().stream()
-                .map(DyeFluidMixingRecipes::createJeiRecipe)
-                .flatMap(java.util.Optional::stream)
+        return FanColoringCategory.getRecipeEntries().stream()
+                .flatMap(entry -> DyeFluidMixingRecipes.createJeiRecipes(entry.recipe(), entry.automaticBulk()))
                 .toList();
     }
 
