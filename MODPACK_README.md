@@ -135,6 +135,12 @@ Existing polishing recipes take priority. Automatic conversions only accept stac
 
 `Bulk Sanding` automatically supports polishing certain blocks into their polished variants by item id. These recipes are also added to Sandpaper Polishing. If a block should not be handled by this rule, add it to the block tag `create_dragons_plus:not_applicable_for_polishing`.
 
+### Bulk Washing and Oxidation
+
+Set `recipe/splashing/oxidation` to `true` in the common config and restart to enable oxidation by Bulk Washing. It is **off by default**. Each pass advances an unwaxed block item by one registered oxidation stage. For example, wash a copper block to get exposed copper, then feed it through again for weathered copper and once more for oxidized copper.
+
+Existing washing recipes take priority. Waxed or fully oxidized items and stacks with custom components are excluded. This affects item processing only. It does not change placed blocks or add an effect to plain air currents.
+
 ### Deployer Waxing
 
 A Deployer holding a Honeycomb Block can wax a block item without consuming the Honeycomb Block. Create: Dragons Plus fills gaps in NeoForge's waxable block mappings, including mappings added by other mods. It skips items with custom components and preserves existing Deployer and item application recipes, including tag-based recipes. Ordinary honeycomb crafting recipes such as candles do not qualify.
@@ -238,6 +244,7 @@ Notable feature flags:
 * `recipe/sand_paper_polishing/oxidized_blocks`
 * `recipe/sand_paper_polishing/waxed_blocks`
 * `recipe/deploying/waxing` defaults to `true`.
+* `recipe/splashing/oxidation` defaults to `false`.
 * `fluid/air_current_block_interaction`
 * `fluid/fragile_fluid_tank`
 

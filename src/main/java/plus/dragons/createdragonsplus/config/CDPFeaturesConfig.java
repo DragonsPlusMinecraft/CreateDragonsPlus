@@ -69,6 +69,10 @@ public class CDPFeaturesConfig extends FeaturesConfig {
             true,
             "recipe/deploying/waxing",
             Comments.generateDeployingRecipeForWaxing);
+    public final ConfigFeature generateSplashingRecipeForOxidation = feature(
+            false,
+            "recipe/splashing/oxidation",
+            Comments.generateSplashingRecipeForOxidation);
     public final ConfigFeature airCurrentBlockInteraction = feature(
             true,
             "fluid/air_current_block_interaction",
@@ -99,6 +103,7 @@ public class CDPFeaturesConfig extends FeaturesConfig {
         static final String generateSandPaperPolishingRecipeForOxidizedBlocks = "If Sand Paper Polishing Recipes for Oxidized Blocks should be generated";
         static final String generateSandPaperPolishingRecipeForWaxedBlocks = "If Sand Paper Polishing Recipes for Waxed Blocks should be generated";
         static final String generateDeployingRecipeForWaxing = "Generate missing Deployer waxing recipes that keep the Honeycomb Block";
+        static final String generateSplashingRecipeForOxidation = "Allow Bulk Washing to advance unwaxed block items by one oxidation stage";
         static final String fluidAirCurrentBlockInteraction = "If block interaction of air current through fluid should be enabled (sable integration)";
         static final String fragileFluidTank = "If Fragile Fluid Tank should be enabled (sable integration)";
     }

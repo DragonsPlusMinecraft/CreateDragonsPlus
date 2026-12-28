@@ -100,11 +100,13 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
         boolean deoxidize = CDPConfig.features().generateSandPaperPolishingRecipeForOxidizedBlocks.get();
         boolean unwax = CDPConfig.features().generateSandPaperPolishingRecipeForWaxedBlocks.get();
         boolean wax = CDPConfig.features().generateDeployingRecipeForWaxing.get();
-        if (!deoxidize && !unwax && !wax)
+        boolean oxidize = CDPConfig.features().generateSplashingRecipeForOxidation.get();
+        if (!deoxidize && !unwax && !wax && !oxidize)
             return;
 
         var polishing = new BlockConversions(AllRecipeTypes.SANDPAPER_POLISHING);
         var waxing = new BlockConversions(AllRecipeTypes.DEPLOYING);
+        var washing = new BlockConversions(AllRecipeTypes.SPLASHING);
         for (var block : BuiltInRegistries.BLOCK) {
             // Query the hooks: other mods can supply additional mappings outside the inverse maps.
             var unwaxed = DataMapHooks.getBlockUnwaxed(block);
@@ -117,8 +119,17 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
                 polishing.add(block, DataMapHooks.getPreviousOxidizedStage(block));
             if (wax)
                 waxing.add(block, DataMapHooks.getBlockWaxed(block));
+            if (oxidize) {
+                var next = DataMapHooks.getNextOxidizedStage(block);
+                if (next != null && DataMapHooks.getBlockUnwaxed(next) == null)
+                    washing.add(block, next);
+            }
         }
         polishing.generate(event, conversion -> CreateRecipeBuilders.polishing(conversion.id())
+                .require(conversion.ingredient())
+                .output(conversion.result())
+                .build(output));
+        washing.generate(event, conversion -> CreateRecipeBuilders.splashing(conversion.id())
                 .require(conversion.ingredient())
                 .output(conversion.result())
                 .build(output));
