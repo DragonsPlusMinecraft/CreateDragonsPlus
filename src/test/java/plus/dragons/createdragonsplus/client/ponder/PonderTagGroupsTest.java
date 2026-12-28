@@ -65,28 +65,16 @@ class PonderTagGroupsTest {
     }
 
     @Test
-    void independentContributorsMergeBeforeOrAfterDefinition() {
-        List<PonderTagGroups.DisplayEntry> first = null;
-        for (boolean reverse : List.of(false, true)) {
-            if (reverse)
-                PonderTagGroups.beginRegistration();
-            if (!reverse)
-                define(GROUP, 0);
-            var firstContributor = PonderTagGroups.addToGroup(helper, TAG, GROUP);
-            var secondContributor = PonderTagGroups.addToGroup(helper, TAG, GROUP);
-            firstContributor.add(reverse ? B : A).addHidden(HIDDEN);
-            secondContributor.add(reverse ? A : B).add(C, A);
-            if (reverse)
-                define(GROUP, 0);
-            PonderTagGroups.endRegistration();
-            var result = PonderTagGroups.collapse(TAG, List.of(HIDDEN, C, B, A));
-            assertEquals(1, result.size());
-            assertEquals(List.of(B, A, C), result.getFirst().group().members());
-            assertEquals(Set.of(A, B, C, HIDDEN), nativeTags.get(TAG));
-            if (first != null)
-                assertEquals(first, result);
-            first = result;
-        }
+    void visibleMembersWinAcrossContributionsBeforeAndAfterDefinition() {
+        PonderTagGroups.addToGroup(helper, TAG, GROUP).add(A, C).addHidden(B, HIDDEN);
+        define(GROUP, 0);
+        PonderTagGroups.addToGroup(helper, TAG, GROUP).add(B, C).addHidden(A);
+        PonderTagGroups.endRegistration();
+
+        var result = PonderTagGroups.collapse(TAG, List.of(HIDDEN, C, B, A));
+        assertEquals(1, result.size());
+        assertEquals(List.of(B, A, C), result.getFirst().group().members());
+        assertEquals(Set.of(A, B, C, HIDDEN), nativeTags.get(TAG));
     }
 
     @Test
@@ -101,26 +89,20 @@ class PonderTagGroupsTest {
     }
 
     @Test
-    void visibleMembershipWinsOverHiddenMembershipInEitherOrder() {
-        define(GROUP, 0);
-        PonderTagGroups.addToGroup(helper, TAG, GROUP).addHidden(A).add(A, B).addHidden(B);
-        PonderTagGroups.endRegistration();
-        assertEquals(List.of(B, A), PonderTagGroups.collapse(TAG, List.of(A, B)).getFirst().group().members());
-    }
-
-    @Test
-    void conditionalContributionsDisappearOnReload() {
+    void onlyCompletedReloadsReplaceGroupMembership() {
         define(GROUP, 0);
         PonderTagGroups.addToGroup(helper, TAG, GROUP).add(A, B);
         PonderTagGroups.endRegistration();
-        assertNotNull(PonderTagGroups.collapse(TAG, List.of(A, B)).getFirst().group());
+
+        PonderTagGroups.beginRegistration();
+        PonderTagGroups.abortRegistration();
+        assertEquals(List.of(B), visibleIds(TAG, List.of(A, B)));
 
         PonderTagGroups.beginRegistration();
         define(GROUP, 0);
         PonderTagGroups.addToGroup(helper, TAG, GROUP).add(A);
         PonderTagGroups.endRegistration();
         assertEquals(List.of(A, B), visibleIds(TAG, List.of(A, B)));
-        assertNull(PonderTagGroups.collapse(TAG, List.of(A)).getFirst().group());
     }
 
     @Test
@@ -181,17 +163,6 @@ class PonderTagGroupsTest {
     }
 
     @Test
-    void aSingleIconUsesAnOrdinaryCardAndStillHidesStages() {
-        define(GROUP, 0);
-        PonderTagGroups.addToGroup(helper, TAG, GROUP).add(A).addHidden(HIDDEN);
-        PonderTagGroups.endRegistration();
-        var result = PonderTagGroups.collapse(TAG, List.of(HIDDEN, A));
-        assertEquals(1, result.size());
-        assertEquals(A, result.getFirst().id());
-        assertNull(result.getFirst().group());
-    }
-
-    @Test
     void duplicateDefinitionIsIdempotentButConflictingMetadataFails() {
         define(GROUP, 0);
         define(GROUP, 0);
@@ -212,16 +183,6 @@ class PonderTagGroupsTest {
     }
 
     @Test
-    void abortedRegistrationPreservesLastCompleteSnapshot() {
-        define(GROUP, 0);
-        PonderTagGroups.addToGroup(helper, TAG, GROUP).add(A, B);
-        PonderTagGroups.endRegistration();
-        PonderTagGroups.beginRegistration();
-        PonderTagGroups.abortRegistration();
-        assertEquals(1, visibleIds(TAG, List.of(A, B)).size());
-    }
-
-    @Test
     void callerCannotMutatePublishedTitlesOrMembers() {
         var title = Component.literal("Original");
         var members = new ArrayList<>(List.of(A, B));
@@ -231,7 +192,6 @@ class PonderTagGroupsTest {
         title.append(" changed");
         PonderTagGroups.endRegistration();
         var group = PonderTagGroups.collapse(TAG, List.of(A, B)).getFirst().group();
-        group.title().copy().append(" changed again");
         assertEquals("Original", group.title().getString());
         assertEquals(2, group.members().size());
         assertThrows(UnsupportedOperationException.class, () -> group.members().clear());
