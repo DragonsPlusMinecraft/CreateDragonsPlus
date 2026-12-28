@@ -17,6 +17,11 @@ on each data reload. The common generator handles the feature flag, exclusions a
 with existing recipes. Use `-Penable_quark_integration=false` to omit this integration.
 The published mod does not require Quark.
 
+The `amendments` source set uses Amendments 1.20-2.2.6 and Moonlight 1.20-2.16.41 as compile-only
+dependencies. Install both in the development instance to test Dye Bottle filling. The extension
+uses the native soft fluid conversion to preserve Amendments' color NBT. Build with
+`-Penable_amendments_integration=false` to omit this integration.
+
 ## Grouped Ponder tag cards
 
 Use `plus.dragons.createdragonsplus.client.ponder.PonderTagGroups` from

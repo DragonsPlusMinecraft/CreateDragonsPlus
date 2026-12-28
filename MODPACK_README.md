@@ -157,6 +157,19 @@ recipes from Create and data packs.
 
 ## Optional Compatibility
 
+### Amendments
+
+Use a Spout or a Fluid Hatch to fill a glass bottle with **250 mB** of a vanilla Dye Fluid.
+This produces an Amendments Dye Bottle of the matching color for all 16 vanilla colors.
+Use the bottle on a cauldron to add or mix colors through Amendments. This integration does
+not convert mixed cauldron contents or Dye Bottles back into Dye Fluid.
+
+Enable `fluid/dye` under `[features.fluid]` in `config/create_dragons_plus-common.toml`.
+Keep both `enhanced_cauldron` and `dye_water` enabled under `[cauldron]` in
+`config/amendments-common.toml`. Removing or replacing the original `amendments:dye_bottle`
+crafting recipe disables automatic filling. Existing filling recipes for the same bottle
+and fluid take priority.
+
 ### Vanilla Backport
 
 CDP supplements Forge's copper mappings for Vanilla Backport, including copper lanterns,

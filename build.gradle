@@ -28,6 +28,7 @@ def allIntegrationSourceSets = [
         "aether",
         "vanillabackport",
         "quark",
+        "amendments",
 ]
 
 def isIntegrationEnabled = { name ->
@@ -245,6 +246,11 @@ dependencies {
 
     if (hasIntegration("aether")) {
         modImplementation("maven.modrinth:aether:${aether_version}")
+    }
+
+    if (hasIntegration("amendments")) {
+        amendmentsCompileOnly("maven.modrinth:amendments:${amendments_version}")
+        amendmentsCompileOnly("maven.modrinth:moonlight:${moonlight_version}")
     }
 
     modCompileOnly("curse.maven:immersive-engineering-231951:${immersive_engineering_version}")
