@@ -175,10 +175,18 @@ legacyForge {
 repositories {
     mavenCentral()
     maven { url "https://maven.createmod.net" } // Ponder, Flywheel
-    maven { url "https://maven.ithundxr.dev/mirror" } // Registrate
+    maven {
+        url = "https://maven.ithundxr.dev/mirror"
+        content { includeGroup("com.tterrag.registrate") }
+    }
     maven { url "https://maven.blamejared.com" } // JEI
     maven { url "https://maven.theillusivec4.top/" } // Curios API
-    maven { url "https://maven.fallenbreath.me/releases" } // Conditional Mixin
+    exclusiveContent {
+        forRepository {
+            maven { url = "https://maven.fallenbreath.me/releases" }
+        }
+        filter { includeGroup("me.fallenbreath") }
+    }
     maven { url "https://www.cursemaven.com" }
     maven { url "https://api.modrinth.com/maven" }
     maven { url "https://maven.dragons.plus/releases" }
