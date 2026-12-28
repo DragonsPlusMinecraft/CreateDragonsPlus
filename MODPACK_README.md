@@ -104,7 +104,20 @@ eligible `<name> -> polished_<name>` block pairs. These runtime recipes are rebu
 reload. Add a block to `create_dragons_plus:not_applicable_for_polishing` to opt it out of the
 polished-name rule.
 
+Each pass removes wax first or reverses one oxidation stage on an unwaxed item. Existing
+polishing recipes take priority. Automatic copper conversions skip items with custom NBT,
+including named blocks and chests carrying items. The switches
+`recipe/sand_paper_polishing/waxed_blocks` and `recipe/sand_paper_polishing/oxidized_blocks`
+are independent. Disabling wax removal leaves waxed items untouched.
+
 ## Optional Compatibility
+
+### Vanilla Backport
+
+CDP supplements Forge's copper mappings for Vanilla Backport, including copper lanterns,
+bars, chains and chests. Sand a waxed weathered copper lantern once to remove its wax,
+then again to obtain an exposed copper lantern. The integration respects the Copper block-set
+and Weathering Lightning Rods switches in `vanillabackport-common.toml`.
 
 ### Dye Depot
 

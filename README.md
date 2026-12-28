@@ -1,6 +1,8 @@
 ## Welcome to **Create: Dragons Plus**
 A library mod for DragonsPlusMinecraft Create-addons.
 
+See the [modpack guide](MODPACK_README.md) for automatic recipes, compatibility, tags and configuration.
+
 ## Add Depenency
 ```groovy
 repositories {

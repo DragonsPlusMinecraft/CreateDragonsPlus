@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -43,6 +44,7 @@ import plus.dragons.createdragonsplus.common.kinetics.fan.sanding.SandingRecipe;
 
 public class CDPIntegrationContributions {
     private static final List<Consumer<RegisterDyeVariantsEvent>> DYE_VARIANTS = new CopyOnWriteArrayList<>();
+    private static final List<CopperCompat> COPPER_COMPATS = new CopyOnWriteArrayList<>();
     private static final List<ColoringCompat> COLORING_COMPATS = new CopyOnWriteArrayList<>();
     private static final List<StandardFanProcessingCompat<FreezingRecipe>> FREEZING_COMPATS = new CopyOnWriteArrayList<>();
     private static final List<StandardFanProcessingCompat<SandingRecipe>> SANDING_COMPATS = new CopyOnWriteArrayList<>();
@@ -58,6 +60,14 @@ public class CDPIntegrationContributions {
 
     public static void gatherDyeVariants(RegisterDyeVariantsEvent event) {
         DYE_VARIANTS.forEach(consumer -> consumer.accept(event));
+    }
+
+    public static void registerCopperCompat(CopperCompat compat) {
+        COPPER_COMPATS.add(compat);
+    }
+
+    public static void gatherCopperConversions(BiConsumer<Block, Block> waxing, BiConsumer<Block, Block> oxidation) {
+        COPPER_COMPATS.forEach(compat -> compat.gather(waxing, oxidation));
     }
 
     public static void registerColoringCompat(ColoringCompat compat) {
@@ -219,6 +229,11 @@ public class CDPIntegrationContributions {
                 return result;
         }
         return Optional.empty();
+    }
+
+    @FunctionalInterface
+    public interface CopperCompat {
+        void gather(BiConsumer<Block, Block> waxing, BiConsumer<Block, Block> oxidation);
     }
 
     public interface ColoringCompat {

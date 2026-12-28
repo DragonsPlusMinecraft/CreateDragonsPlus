@@ -19,6 +19,7 @@
 package plus.dragons.createdragonsplus.data.internal;
 
 import com.simibubi.create.AllRecipeTypes;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import plus.dragons.createdragonsplus.common.CDPCommon;
@@ -37,6 +39,7 @@ import plus.dragons.createdragonsplus.common.recipe.UpdateRecipesEvent;
 import plus.dragons.createdragonsplus.common.registry.CDPBlocks;
 import plus.dragons.createdragonsplus.config.CDPConfig;
 import plus.dragons.createdragonsplus.data.recipe.CreateRecipeBuilders;
+import plus.dragons.createdragonsplus.integration.CDPIntegrationContributions;
 
 @Mod.EventBusSubscriber
 public class CDPRuntimeRecipeProvider extends RecipeProvider {
@@ -48,12 +51,6 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
     protected void buildRecipes(Consumer<FinishedRecipe> output) {
         if (CDPConfig.features().generateSandPaperPolishingRecipeForPolishedBlocks.get()) {
             buildPolishedBlockRecipes(output);
-        }
-        if (CDPConfig.features().generateSandPaperPolishingRecipeForOxidizedBlocks.get()) {
-            buildOxidizedBlockRecipes(output);
-        }
-        if (CDPConfig.features().generateSandPaperPolishingRecipeForWaxedBlocks.get()) {
-            buildWaxedBlockRecipes(output);
         }
     }
 
@@ -98,40 +95,43 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
                     var baseItem = baseBlock.asItem();
                     if (polishedItem == Items.AIR || baseItem == Items.AIR)
                         return;
-                    event.getRecipe(automaticPolishingRecipeId(baseId))
+                    event.getRecipe(BlockConversions.recipeId(AllRecipeTypes.SANDPAPER_POLISHING, baseId))
                             .filter(recipe -> recipe.getType() == AllRecipeTypes.SANDPAPER_POLISHING.getType())
                             .ifPresent(event::removeRecipe);
                 });
     }
 
-    private static void buildOxidizedBlockRecipes(Consumer<FinishedRecipe> output) {
-        WeatheringCopper.PREVIOUS_BY_BLOCK.get().forEach((oxidized, previous) -> {
-            var oxidizedItem = oxidized.asItem();
-            var previousItem = previous.asItem();
-            if (oxidizedItem == Items.AIR || previousItem == Items.AIR)
-                return;
-            var oxidizedId = BuiltInRegistries.BLOCK.getKey(oxidized);
-            var recipeId = CDPCommon.asResource(oxidizedId.toString().replace(':', '/'));
-            CreateRecipeBuilders.polishing(recipeId)
-                    .require(oxidizedItem)
-                    .output(previousItem)
-                    .build(output);
-        });
-    }
+    private static void buildBlockRecipes(UpdateRecipesEvent event) {
+        boolean deoxidize = CDPConfig.features().generateSandPaperPolishingRecipeForOxidizedBlocks.get();
+        boolean unwax = CDPConfig.features().generateSandPaperPolishingRecipeForWaxedBlocks.get();
+        if (!deoxidize && !unwax)
+            return;
 
-    private static void buildWaxedBlockRecipes(Consumer<FinishedRecipe> output) {
-        HoneycombItem.WAX_OFF_BY_BLOCK.get().forEach((waxed, unwaxed) -> {
-            var waxedItem = waxed.asItem();
-            var unwaxedItem = unwaxed.asItem();
-            if (waxedItem == Items.AIR || unwaxedItem == Items.AIR)
-                return;
-            var waxedId = BuiltInRegistries.BLOCK.getKey(waxed);
-            var recipeId = CDPCommon.asResource(waxedId.toString().replace(':', '/'));
-            CreateRecipeBuilders.polishing(recipeId)
-                    .require(waxedItem)
-                    .output(unwaxedItem)
-                    .build(output);
-        });
+        var polishing = new BlockConversions(AllRecipeTypes.SANDPAPER_POLISHING);
+        // Mods can replace the forward maps after vanilla has cached their inverses.
+        var waxed = new HashMap<>(HoneycombItem.WAX_OFF_BY_BLOCK.get());
+        waxed.putAll(HoneycombItem.WAXABLES.get().inverse());
+        var oxidized = new HashMap<>(WeatheringCopper.NEXT_BY_BLOCK.get().inverse());
+        CDPIntegrationContributions.gatherCopperConversions(
+                (bare, coated) -> waxed.putIfAbsent(coated, bare),
+                (previous, next) -> oxidized.putIfAbsent(next, previous));
+        for (var block : BuiltInRegistries.BLOCK) {
+            var bare = waxed.get(block);
+            if (bare != null) {
+                if (unwax)
+                    polishing.add(block, bare);
+                continue;
+            }
+            if (deoxidize) {
+                var previous = WeatheringCopper.getPrevious(block.defaultBlockState()).map(BlockState::getBlock).orElse(oxidized.get(block));
+                if (previous != null)
+                    polishing.add(block, previous);
+            }
+        }
+        polishing.generate(event, conversion -> CreateRecipeBuilders.polishing(conversion.id())
+                .require(conversion.ingredient())
+                .output(conversion.result())
+                .build());
     }
 
     @SubscribeEvent
@@ -139,5 +139,6 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
         if (CDPConfig.features().generateSandPaperPolishingRecipeForPolishedBlocks.get()) {
             removeNotApplicablePolishedBlockRecipes(event);
         }
+        buildBlockRecipes(event);
     }
 }

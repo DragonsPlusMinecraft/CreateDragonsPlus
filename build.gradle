@@ -26,6 +26,7 @@ def allIntegrationSourceSets = [
         "arts_and_crafts",
         "create_garnished",
         "aether",
+        "vanillabackport",
 ]
 
 def isIntegrationEnabled = { name ->

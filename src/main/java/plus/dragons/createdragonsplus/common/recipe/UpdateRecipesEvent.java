@@ -20,6 +20,8 @@ package plus.dragons.createdragonsplus.common.recipe;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -74,6 +76,11 @@ public class UpdateRecipesEvent extends Event {
      */
     public Optional<Recipe<?>> getRecipe(ResourceLocation id) {
         return Optional.ofNullable(byName.get(id));
+    }
+
+    /** Includes changes made by earlier listeners during this reload. */
+    public Collection<Recipe<?>> getRecipes(RecipeType<?> type) {
+        return Collections.unmodifiableCollection(byType.getOrDefault(type, Map.of()).values());
     }
 
     /**
