@@ -35,6 +35,16 @@
 * `create_dragons_plus:not_applicable_for_polishing` excludes blocks from automatic polished-block
   recipes.
 
+## Fluid Hatch
+
+Place a Fluid Hatch against any of the six sides of a tank. A floor hatch connects to the
+tank below it and a ceiling hatch connects to the tank above it. Your horizontal facing sets
+the filter's orientation on top and bottom mounts. Use a wrench to rotate the filter there
+without changing the connected tank.
+
+All mounts support waterlogging. Existing hatches load as wall mounts with their original
+facing. The block states are `face=wall|floor|ceiling`, horizontal `facing` and `waterlogged`.
+
 ## Recipes
 
 ### Bulk Coloring
