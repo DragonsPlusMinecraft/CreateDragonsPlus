@@ -6,6 +6,8 @@ The `quark` source set contributes Corundum waxing pairs through `CDPIntegration
 
 Use `-Penable_quark_integration=false` to build without this integration. The published mod does not require Quark.
 
+The `amendments` source set compiles against Amendments 1.21-2.3.7 (Modrinth version `f5AlVVcs`) to check its cauldron settings and Dye Bottle recipe. The dependency is compile-only. Install Amendments and Moonlight in the development instance to test Dye Bottle filling. Use `-Penable_amendments_integration=false` to build without this integration.
+
 ## Grouped Ponder tag cards
 
 Use `plus.dragons.createdragonsplus.client.ponder.PonderTagGroups` from

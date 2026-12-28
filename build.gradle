@@ -31,6 +31,7 @@ def allIntegrationSourceSets = [
         "create_dnd",
         "aether",
         "quark",
+        "amendments",
 ]
 
 def isIntegrationEnabled = { name ->
@@ -273,6 +274,10 @@ dependencies {
         aetherLocalImplementation("maven.modrinth:owo-lib:0.12.15.5-beta.1+1.21")
         aetherLocalImplementation("maven.modrinth:accessories:1.1.0-beta.53+1.21.1") // Embedded version causes mixin failure
         aetherLocalImplementation("maven.modrinth:aether:${aether_version}")
+    }
+
+    if (hasIntegration("amendments")) {
+        amendmentsCompileOnly("maven.modrinth:amendments:${amendments_version}")
     }
 
     // Compat fix
