@@ -68,6 +68,12 @@ The simulated extension also exposes these block-to-block data maps for Fragile 
 * `create_dragons_plus:fragile_fluid_tank/lava`
 * `create_dragons_plus:fragile_fluid_tank/water`
 
+## Fluid Hatch
+
+Place a Fluid Hatch against any side of a tank, including the top and bottom. A floor hatch accesses the tank below it and a ceiling hatch accesses the tank above it. Your horizontal facing sets the filter orientation on these two faces. Use a wrench on the top or bottom to rotate the filter without changing the connected tank.
+
+The hatch supports waterlogging on all six sides. Existing hatches load as wall mounts with their original facing. The block states are `face=wall|floor|ceiling`, horizontal `facing` and `waterlogged`.
+
 ## Recipes
 
 ### Bulk Coloring

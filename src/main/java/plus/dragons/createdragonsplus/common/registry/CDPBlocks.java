@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import plus.dragons.createdragonsplus.common.CDPCommon;
 import plus.dragons.createdragonsplus.common.fluids.hatch.FluidHatchBlock;
 import plus.dragons.createdragonsplus.data.tag.IntrinsicTagRegistry;
@@ -45,7 +46,12 @@ public class CDPBlocks {
             .initialProperties(SharedProperties::copperMetal)
             .properties(p -> p.mapColor(MapColor.COLOR_GRAY))
             .transform(pickaxeOnly())
-            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(), AssetLookup.standardModel(ctx, prov)))
+            .blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get())
+                    .forAllStatesExcept(state -> ConfiguredModel.builder()
+                            .modelFile(AssetLookup.standardModel(ctx, prov))
+                            .rotationX(FluidHatchBlock.modelRotationX(state))
+                            .rotationY((int) state.getValue(FluidHatchBlock.FACING).getOpposite().toYRot())
+                            .build(), FluidHatchBlock.WATERLOGGED))
             .simpleItem()
             .register();
 

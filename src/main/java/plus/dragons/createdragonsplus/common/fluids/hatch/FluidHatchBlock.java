@@ -20,6 +20,8 @@ package plus.dragons.createdragonsplus.common.fluids.hatch;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllShapes;
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.fluids.tank.CreativeFluidTankBlockEntity;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
@@ -32,6 +34,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringB
 import com.simibubi.create.foundation.fluid.FluidHelper;
 import com.simibubi.create.foundation.fluid.FluidHelper.FluidExchange;
 import net.createmod.catnip.data.Pair;
+import net.createmod.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -53,6 +56,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -67,17 +73,21 @@ import org.jetbrains.annotations.Nullable;
 import plus.dragons.createdragonsplus.common.fluids.hatch.FluidHatchItemFluidTransfer.TransferResult;
 import plus.dragons.createdragonsplus.common.registry.CDPBlockEntities;
 
-public class FluidHatchBlock extends HorizontalDirectionalBlock implements IBE<FluidHatchBlockEntity>, IWrenchable, ProperWaterloggedBlock {
+public class FluidHatchBlock extends HorizontalDirectionalBlock implements IBE<FluidHatchBlockEntity>, IWrenchable, ProperWaterloggedBlock, TransformableBlock {
     public static final MapCodec<FluidHatchBlock> CODEC = simpleCodec(FluidHatchBlock::new);
+    public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
+    private static final VoxelShaper SHAPES = VoxelShaper.forDirectional(AllShapes.ITEM_HATCH.get(Direction.SOUTH), Direction.SOUTH);
+    private static final VoxelShaper FLOOR = VoxelShaper.forHorizontal(SHAPES.get(Direction.UP), Direction.NORTH);
+    private static final VoxelShaper CEILING = VoxelShaper.forHorizontal(SHAPES.get(Direction.DOWN), Direction.NORTH);
 
     public FluidHatchBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
+        registerDefaultState(defaultBlockState().setValue(FACE, AttachFace.WALL).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(FACING, WATERLOGGED));
+        super.createBlockStateDefinition(builder.add(FACE, FACING, WATERLOGGED));
     }
 
     @Override
@@ -86,9 +96,47 @@ public class FluidHatchBlock extends HorizontalDirectionalBlock implements IBE<F
         BlockState state = super.getStateForPlacement(context);
         if (state == null)
             return null;
-        if (context.getClickedFace().getAxis().isVertical())
-            return null;
-        return withWater(state.setValue(FACING, context.getClickedFace().getOpposite()), context);
+        var target = context.getClickedFace().getOpposite();
+        return withWater(orient(state, target, context.getHorizontalDirection()), context);
+    }
+
+    private static BlockState orient(BlockState state, Direction target, Direction facing) {
+        return switch (target) {
+            case DOWN -> state.setValue(FACE, AttachFace.FLOOR).setValue(FACING, facing);
+            case UP -> state.setValue(FACE, AttachFace.CEILING).setValue(FACING, facing);
+            default -> state.setValue(FACE, AttachFace.WALL).setValue(FACING, target);
+        };
+    }
+
+    static Direction targetDirection(BlockState state) {
+        return switch (state.getValue(FACE)) {
+            case FLOOR -> Direction.DOWN;
+            case CEILING -> Direction.UP;
+            case WALL -> state.getValue(FACING);
+        };
+    }
+
+    static Direction topDirection(BlockState state) {
+        return switch (state.getValue(FACE)) {
+            case FLOOR -> state.getValue(FACING);
+            case CEILING -> state.getValue(FACING).getOpposite();
+            case WALL -> Direction.UP;
+        };
+    }
+
+    public static int modelRotationX(BlockState state) {
+        return switch (state.getValue(FACE)) {
+            case FLOOR -> 90;
+            case CEILING -> 270;
+            case WALL -> 0;
+        };
+    }
+
+    @Override
+    public BlockState transform(BlockState state, StructureTransform transform) {
+        var target = transform.rotateFacing(transform.mirrorFacing(targetDirection(state)));
+        var top = transform.rotateFacing(transform.mirrorFacing(topDirection(state)));
+        return orient(state, target, target == Direction.UP ? top.getOpposite() : top);
     }
 
     @Override
@@ -116,7 +164,7 @@ public class FluidHatchBlock extends HorizontalDirectionalBlock implements IBE<F
         if (player instanceof FakePlayer)
             return ItemInteractionResult.SUCCESS;
 
-        BlockEntity blockEntity = level.getBlockEntity(pos.relative(state.getValue(FACING)));
+        BlockEntity blockEntity = level.getBlockEntity(pos.relative(targetDirection(state)));
         if (blockEntity == null)
             return ItemInteractionResult.FAIL;
 
@@ -386,7 +434,12 @@ public class FluidHatchBlock extends HorizontalDirectionalBlock implements IBE<F
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return AllShapes.ITEM_HATCH.get(state.getValue(FACING).getOpposite());
+        var facing = state.getValue(FACING);
+        return switch (state.getValue(FACE)) {
+            case FLOOR -> FLOOR.get(facing);
+            case CEILING -> CEILING.get(facing);
+            case WALL -> AllShapes.ITEM_HATCH.get(facing.getOpposite());
+        };
     }
 
     @Override
