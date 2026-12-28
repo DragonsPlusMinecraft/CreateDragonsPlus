@@ -187,7 +187,7 @@ public final class RuntimePackResources implements PackResources, RepositorySour
     public void close() {}
 
     @Override
-    public void writeIfNeeded(Path filePath, byte[] data, HashCode hashCode) {
+    public synchronized void writeIfNeeded(Path filePath, byte[] data, HashCode hashCode) {
         resources.put(filePath, () -> new ByteArrayInputStream(data));
     }
 }
