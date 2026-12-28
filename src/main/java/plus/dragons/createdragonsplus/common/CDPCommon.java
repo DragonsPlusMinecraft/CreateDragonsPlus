@@ -59,6 +59,7 @@ import plus.dragons.createdragonsplus.data.internal.CDPRuntimeRecipeProvider;
 import plus.dragons.createdragonsplus.data.runtime.RuntimePackResources;
 import plus.dragons.createdragonsplus.integration.CDPCompatFix;
 import plus.dragons.createdragonsplus.integration.CDPIntegrationContributions;
+import plus.dragons.createdragonsplus.integration.simulated.common.registry.CDPSEDataMaps;
 
 @Mod(CDPCommon.ID)
 public class CDPCommon {
@@ -102,6 +103,7 @@ public class CDPCommon {
         CDPFanProcessingTypes.register(modBus);
         CDPItemAttributes.register(modBus);
         CDPDataMaps.register(modBus);
+        CDPSEDataMaps.register(modBus);
     }
 
     private void bootstrapDyeVariants() {

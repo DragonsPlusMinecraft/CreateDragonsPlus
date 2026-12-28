@@ -43,7 +43,6 @@ import plus.dragons.createdragonsplus.integration.simulated.client.ponder.CDPSEP
 import plus.dragons.createdragonsplus.integration.simulated.common.fluids.tank.FragileFluidTankImpactDispatcher;
 import plus.dragons.createdragonsplus.integration.simulated.common.registry.CDPSEBlockEntities;
 import plus.dragons.createdragonsplus.integration.simulated.common.registry.CDPSEBlocks;
-import plus.dragons.createdragonsplus.integration.simulated.common.registry.CDPSEDataMaps;
 import plus.dragons.createdragonsplus.integration.simulated.common.registry.CDPSEFragileTankBreakEffectHandlers;
 import plus.dragons.createdragonsplus.integration.simulated.config.CDPSEConfig;
 import plus.dragons.createdragonsplus.integration.simulated.data.internal.CDPSERecipeProvider;
@@ -72,7 +71,6 @@ public class SimulatedExtension {
             FragileFluidTankImpactDispatcher.register();
             CDPSEBlocks.register(modBus);
             CDPSEBlockEntities.register(modBus);
-            CDPSEDataMaps.register(modBus);
             modBus.register(new CDPSEConfig(modContainer));
             modBus.addListener(Common::commonSetup);
             modBus.addListener(Common::buildContents);
