@@ -134,6 +134,17 @@ including named blocks and chests carrying items. The switches
 `recipe/sand_paper_polishing/waxed_blocks` and `recipe/sand_paper_polishing/oxidized_blocks`
 are independent. Disabling wax removal leaves waxed items untouched.
 
+### Bulk Washing and Oxidation
+
+Set `recipe/splashing/oxidation` to `true` in the common config and restart to enable oxidation
+by Bulk Washing. It is **off by default**. Each pass advances an unwaxed block item by one
+oxidation stage. Wash a copper block to get exposed copper, then feed it through again for
+weathered copper and once more for oxidized copper.
+
+Existing washing recipes take priority. Waxed and fully oxidized items and stacks with custom
+NBT are excluded. This affects item processing only. Placed blocks and plain air currents are
+unchanged.
+
 ### Deployer Waxing
 
 A Deployer holding a Honeycomb Block can wax a block item without consuming the Honeycomb Block.
@@ -213,6 +224,7 @@ Recipe flags are under `[features.recipe]` and fluid flags are under `[features.
 * `recipe/sand_paper_polishing/oxidized_blocks`
 * `recipe/sand_paper_polishing/waxed_blocks`
 * `recipe/deploying/waxing` defaults to `true`.
+* `recipe/splashing/oxidation` defaults to `false`.
 
 Mods depending on a feature may force it enabled or disabled. In that case the corresponding config
 value is ignored.

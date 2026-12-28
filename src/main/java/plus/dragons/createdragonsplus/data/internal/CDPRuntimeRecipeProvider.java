@@ -105,7 +105,8 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
         boolean deoxidize = CDPConfig.features().generateSandPaperPolishingRecipeForOxidizedBlocks.get();
         boolean unwax = CDPConfig.features().generateSandPaperPolishingRecipeForWaxedBlocks.get();
         boolean wax = CDPConfig.features().generateDeployingRecipeForWaxing.get();
-        if (!deoxidize && !unwax && !wax)
+        boolean oxidize = CDPConfig.features().generateSplashingRecipeForOxidation.get();
+        if (!deoxidize && !unwax && !wax && !oxidize)
             return;
 
         // Mods can replace the forward maps after vanilla has cached their inverses.
@@ -126,10 +127,17 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
                     .output(conversion.result())
                     .build());
         }
-        if (!deoxidize && !unwax)
+        if (!deoxidize && !unwax && !oxidize)
             return;
 
         var polishing = new BlockConversions(AllRecipeTypes.SANDPAPER_POLISHING);
+        var washing = new BlockConversions(AllRecipeTypes.SPLASHING);
+        if (oxidize) {
+            oxidized.forEach((next, previous) -> {
+                if (!waxed.containsKey(previous) && !waxed.containsKey(next))
+                    washing.add(previous, next);
+            });
+        }
         for (var block : BuiltInRegistries.BLOCK) {
             var bare = waxed.get(block);
             if (bare != null) {
@@ -142,8 +150,19 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
                 if (previous != null)
                     polishing.add(block, previous);
             }
+            // Some blocks expose their next stage only through the state-level weathering hook.
+            if (oxidize && block instanceof WeatheringCopper copper) {
+                copper.getNext(block.defaultBlockState())
+                        .map(BlockState::getBlock)
+                        .filter(next -> !waxed.containsKey(next))
+                        .ifPresent(next -> washing.add(block, next));
+            }
         }
         polishing.generate(event, conversion -> CreateRecipeBuilders.polishing(conversion.id())
+                .require(conversion.ingredient())
+                .output(conversion.result())
+                .build());
+        washing.generate(event, conversion -> CreateRecipeBuilders.splashing(conversion.id())
                 .require(conversion.ingredient())
                 .output(conversion.result())
                 .build());
