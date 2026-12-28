@@ -1,5 +1,10 @@
 # Developer guide
 
+## Forge development dependencies
+
+The 1.20.1 development environment uses Curios 5.14.1 for both the API and the runtime.
+Quark 4.0-462 requires Curios 5.6.1 or later when Curios is installed.
+
 ## Grouped Ponder tag cards
 
 Use `plus.dragons.createdragonsplus.client.ponder.PonderTagGroups` from
