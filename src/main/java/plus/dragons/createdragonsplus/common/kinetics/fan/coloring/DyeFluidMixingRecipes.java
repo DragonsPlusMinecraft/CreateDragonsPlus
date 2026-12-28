@@ -35,11 +35,16 @@ import plus.dragons.createdragonsplus.common.CDPCommon;
 import plus.dragons.createdragonsplus.common.fluids.dye.DyeVariant;
 import plus.dragons.createdragonsplus.common.registry.CDPFanProcessingTypes;
 import plus.dragons.createdragonsplus.common.registry.CDPFluids;
+import plus.dragons.createdragonsplus.config.CDPConfig;
 
 public final class DyeFluidMixingRecipes {
     private static final int MAX_ITEM_OUTPUTS = 4;
 
     private DyeFluidMixingRecipes() {}
+
+    public static boolean isEnabled() {
+        return CDPConfig.features().dyeFluids.get() && CDPConfig.recipes().enableAutomatedColoring.get();
+    }
 
     public static Optional<MixingRecipe> create(DyeVariant variant, ItemStack input, Level level) {
         if (input.isEmpty())

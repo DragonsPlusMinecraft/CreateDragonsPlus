@@ -222,6 +222,7 @@ Mods depending on certain features may forcibly enable or disable them. In that 
 The normal server config contains packmaker-facing switches for:
 
 * `enableBulkColoring`
+* `enableAutomatedColoring` controls automatic dye fluid recipes in the Mechanical Mixer and their JEI category. It defaults to `true` and works independently of Bulk Coloring.
 * `enableBulkFreezing`
 * `enableBulkSanding`
 * `enableBulkEnding`

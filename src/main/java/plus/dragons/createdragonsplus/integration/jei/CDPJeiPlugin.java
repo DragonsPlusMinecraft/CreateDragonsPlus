@@ -36,6 +36,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLLoader;
 import org.jetbrains.annotations.ApiStatus.Internal;
 import plus.dragons.createdragonsplus.common.CDPCommon;
+import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.DyeFluidMixingRecipes;
 import plus.dragons.createdragonsplus.config.CDPConfig;
 import plus.dragons.createdragonsplus.integration.jei.category.AutomatedColoringCategory;
 import plus.dragons.createdragonsplus.integration.jei.category.FanColoringCategory;
@@ -59,7 +60,7 @@ public class CDPJeiPlugin implements IModPlugin {
         this.categories.clear();
         if (CDPConfig.recipes().enableBulkColoring.get())
             this.categories.add(FanColoringCategory.create());
-        if (CDPConfig.features().dyeFluids.get())
+        if (DyeFluidMixingRecipes.isEnabled())
             this.categories.add(AutomatedColoringCategory.create());
         if (CDPConfig.recipes().enableBulkFreezing.get())
             this.categories.add(FanFreezingCategory.create());
