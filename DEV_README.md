@@ -1,5 +1,11 @@
 # Developer guide
 
+## Optional integration source sets
+
+The `quark` source set contributes Corundum waxing pairs through `CDPIntegrationContributions.registerWaxingCompat`. It checks the loaded crafting recipes on each data reload. Keep mod-specific recipe IDs and validation in `src/integration/quark`. The common generator handles the feature flag, exclusions and conflicts with existing recipes.
+
+Use `-Penable_quark_integration=false` to build without this integration. The published mod does not require Quark.
+
 ## Grouped Ponder tag cards
 
 Use `plus.dragons.createdragonsplus.client.ponder.PonderTagGroups` from

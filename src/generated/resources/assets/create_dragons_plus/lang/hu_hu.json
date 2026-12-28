@@ -246,6 +246,7 @@
   "tag.block.create_dragons_plus.fan_processing_catalysts.ending": "Nagyüzemi endezés katalizátorok",
   "tag.block.create_dragons_plus.fan_processing_catalysts.sanding": "Nagyüzemi csiszolás katalizátorok",
   "tag.block.create_dragons_plus.not_applicable_for_polishing": "Not applicable for automatic Polishing Block Sanding Recipe",
+  "tag.block.create_dragons_plus.not_applicable_for_waxing": "Excluded from automatic Deployer waxing",
   "tag.block.create_dragons_plus.passive_block_freezers": "Passzív blokk fagyasztók",
   "tag.fluid.c.dragon_breath": "Sárkánylehelet",
   "tag.fluid.c.dyes": "Festékek",

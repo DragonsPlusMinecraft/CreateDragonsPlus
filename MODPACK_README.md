@@ -28,6 +28,7 @@
 * `create_dragons_plus:fan_processing_catalysts/sanding` for Bulk Sanding catalysts
 * `create_dragons_plus:fan_processing_catalysts/ending` for Bulk Ending catalysts
 * `create_dragons_plus:not_applicable_for_polishing` for blocks that should not receive automatic polished-block Sandpaper/Bulk Sanding recipe support
+* `create_dragons_plus:not_applicable_for_waxing` for unwaxed blocks that should not receive an automatic Deployer waxing recipe
 
 ## Data Maps
 
@@ -134,6 +135,12 @@ Existing polishing recipes take priority. Automatic conversions only accept stac
 
 `Bulk Sanding` automatically supports polishing certain blocks into their polished variants by item id. These recipes are also added to Sandpaper Polishing. If a block should not be handled by this rule, add it to the block tag `create_dragons_plus:not_applicable_for_polishing`.
 
+### Deployer Waxing
+
+A Deployer holding a Honeycomb Block can wax a block item without consuming the Honeycomb Block. Create: Dragons Plus fills gaps in NeoForge's waxable block mappings, including mappings added by other mods. It skips items with custom components and preserves existing Deployer and item application recipes, including tag-based recipes. Ordinary honeycomb crafting recipes such as candles do not qualify.
+
+Set `recipe/deploying/waxing` to `false` to disable automatic waxing, or add the input block to `create_dragons_plus:not_applicable_for_waxing` to exclude specific blocks. Neither option removes recipes supplied by Create or a data pack.
+
 ### Bulk Enchanting
 
 When The Aether integration is enabled and The Aether is loaded, Create: Dragons Plus adds an Aether-only fan processing type for Altar recipes. This integration is built in a separate source set and can be disabled at build time with `-Penable_aether_integration=false`.
@@ -147,6 +154,10 @@ Bulk Enchanting also supports `aether:incubation` recipes for Moa Eggs. Moa Eggs
 
 
 ## Optional Compat
+
+### Quark
+
+The Deployer can also wax Quark's nine Corundum colors. Each conversion requires the corresponding Quark crafting recipe to be loaded and to still turn that color of Corundum and a honeycomb into its waxed variant. Disabling Quark's Corundum module disables these conversions.
 
 ### Create: Garnished
 
@@ -226,6 +237,7 @@ Notable feature flags:
 * `recipe/sand_paper_polishing/polished_blocks`
 * `recipe/sand_paper_polishing/oxidized_blocks`
 * `recipe/sand_paper_polishing/waxed_blocks`
+* `recipe/deploying/waxing` defaults to `true`.
 * `fluid/air_current_block_interaction`
 * `fluid/fragile_fluid_tank`
 

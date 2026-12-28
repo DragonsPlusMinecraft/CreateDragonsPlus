@@ -64,6 +64,7 @@ public class CDPBlocks {
         public final TagKey<Block> fanSandingCatalysts = tag("fan_processing_catalysts/sanding", "Bulk Sanding Catalysts");
         public final TagKey<Block> fanEndingCatalysts = tag("fan_processing_catalysts/ending", "Bulk Ending Catalysts");
         public final TagKey<Block> notApplicablePolishing = tag("not_applicable_for_polishing", "Not applicable for automatic Polishing Block Sanding Recipe");
+        public final TagKey<Block> notApplicableWaxing = tag("not_applicable_for_waxing", "Excluded from automatic Deployer waxing");
 
         public ModTags() {
             super(CDPCommon.ID, Registries.BLOCK);
@@ -86,6 +87,7 @@ public class CDPBlocks {
                     .add(Blocks.DRAGON_WALL_HEAD)
                     .addOptional(ResourceLocation.fromNamespaceAndPath("aether", "aercloud"));
             provider.addTag(notApplicablePolishing);
+            provider.addTag(notApplicableWaxing);
         }
     }
 }

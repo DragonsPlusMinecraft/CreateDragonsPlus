@@ -246,6 +246,7 @@
   "tag.block.create_dragons_plus.fan_processing_catalysts.ending": "Catalyseurs d'Ending en masse",
   "tag.block.create_dragons_plus.fan_processing_catalysts.sanding": "Catalyseurs de ponçage en masse",
   "tag.block.create_dragons_plus.not_applicable_for_polishing": "Non applicable à la recette de polissage de blocs automatique",
+  "tag.block.create_dragons_plus.not_applicable_for_waxing": "Excluded from automatic Deployer waxing",
   "tag.block.create_dragons_plus.passive_block_freezers": "Blocs gelants passifs",
   "tag.fluid.c.dragon_breath": "Souffle de dragon",
   "tag.fluid.c.dyes": "Teintures",

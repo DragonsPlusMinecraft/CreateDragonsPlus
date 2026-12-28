@@ -30,6 +30,7 @@ def allIntegrationSourceSets = [
         "create_garnished",
         "create_dnd",
         "aether",
+        "quark",
 ]
 
 def isIntegrationEnabled = { name ->

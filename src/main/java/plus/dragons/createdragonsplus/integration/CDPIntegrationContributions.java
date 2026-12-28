@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -43,11 +44,13 @@ import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.ColoringRecip
 import plus.dragons.createdragonsplus.common.kinetics.fan.ending.EndingRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.freezing.FreezingRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.sanding.SandingRecipe;
+import plus.dragons.createdragonsplus.common.recipe.UpdateRecipesEvent;
 
 public class CDPIntegrationContributions {
     private static final List<Consumer<RegisterDyeVariantsEvent>> DYE_VARIANTS = new CopyOnWriteArrayList<>();
     private static final List<NonNullConsumer<RegistrateDataMapProvider>> DATA_MAPS = new CopyOnWriteArrayList<>();
     private static final List<ColoringCompat> COLORING_COMPATS = new CopyOnWriteArrayList<>();
+    private static final List<WaxingCompat> WAXING_COMPATS = new CopyOnWriteArrayList<>();
     private static final List<StandardFanProcessingCompat<FreezingRecipe>> FREEZING_COMPATS = new CopyOnWriteArrayList<>();
     private static final List<StandardFanProcessingCompat<SandingRecipe>> SANDING_COMPATS = new CopyOnWriteArrayList<>();
     private static final List<StandardFanProcessingCompat<EndingRecipe>> ENDING_COMPATS = new CopyOnWriteArrayList<>();
@@ -72,6 +75,14 @@ public class CDPIntegrationContributions {
 
     public static void registerColoringCompat(ColoringCompat compat) {
         COLORING_COMPATS.add(compat);
+    }
+
+    public static void registerWaxingCompat(WaxingCompat compat) {
+        WAXING_COMPATS.add(compat);
+    }
+
+    public static void gatherWaxingRecipes(UpdateRecipesEvent event, BiConsumer<Block, Block> output) {
+        WAXING_COMPATS.forEach(compat -> compat.gather(event, output));
     }
 
     public static boolean canColorByCompat(DyeVariant variant, ItemStack stack, Level level) {
@@ -213,6 +224,11 @@ public class CDPIntegrationContributions {
                 return result;
         }
         return Optional.empty();
+    }
+
+    @FunctionalInterface
+    public interface WaxingCompat {
+        void gather(UpdateRecipesEvent event, BiConsumer<Block, Block> output);
     }
 
     public interface ColoringCompat {
