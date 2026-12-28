@@ -22,6 +22,8 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.mojang.logging.LogUtils;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
@@ -76,6 +78,11 @@ public class UpdateRecipesEvent extends Event {
      */
     public Optional<RecipeHolder<?>> getRecipe(ResourceLocation id) {
         return Optional.ofNullable(byName.get(id));
+    }
+
+    /** Includes changes made by earlier listeners during this reload. */
+    public Collection<RecipeHolder<?>> getRecipes(RecipeType<?> type) {
+        return Collections.unmodifiableCollection(byType.get(type));
     }
 
     /**

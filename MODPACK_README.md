@@ -116,7 +116,9 @@ Bulk Sanding requires Quicksand, Create: Dreams & Desires, or another valid bloc
 
 `Bulk Sanding` automatically supports every automatable Sandpaper Polishing recipe.
 
-`Bulk Sanding` automatically supports de-oxidizing oxidizables and unwaxing waxables by using NeoForge inverse data maps. These recipes are also added to Sandpaper Polishing.
+Sandpaper Polishing and `Bulk Sanding` use NeoForge's unwaxing and oxidation queries, including mappings supplied by mods such as Vanilla Backport. Each pass removes wax first or reverses one oxidation stage on an unwaxed block. For example, a waxed weathered copper lantern becomes a weathered copper lantern, then an exposed copper lantern on the next pass.
+
+Existing polishing recipes take priority. Automatic conversions only accept stacks with the item's default components, so named items and chests carrying contents are excluded. The `recipe/sand_paper_polishing/waxed_blocks` and `recipe/sand_paper_polishing/oxidized_blocks` feature flags are independent. Disabling unwaxing leaves waxed items untouched.
 
 `Bulk Sanding` automatically supports polishing certain blocks into their polished variants by item id. These recipes are also added to Sandpaper Polishing. If a block should not be handled by this rule, add it to the block tag `create_dragons_plus:not_applicable_for_polishing`.
 
