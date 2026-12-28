@@ -68,7 +68,7 @@ public final class RuntimePackResources extends DynamicPack implements Repositor
     }
 
     @Override
-    public void writeIfNeeded(Path filePath, byte[] data, HashCode hashCode) {
+    public synchronized void writeIfNeeded(Path filePath, byte[] data, HashCode hashCode) {
         Path normalized = filePath.normalize();
         int dataIndex = -1;
         for (int i = 0; i < normalized.getNameCount(); i++) {
