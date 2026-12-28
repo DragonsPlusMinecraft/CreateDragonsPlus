@@ -195,10 +195,18 @@ repositories {
     maven { url "https://mvn.devos.one/snapshots" } // Registrate
     maven { url "https://maven.blamejared.com"       } // JEI
     maven { url "https://maven.theillusivec4.top/" } // Curios API
-    maven { url 'https://maven.fallenbreath.me/releases' } // Conditional Mixin
+    exclusiveContent {
+        forRepository {
+            maven { url = "https://maven.fallenbreath.me/releases" }
+        }
+        filter { includeGroup("me.fallenbreath") }
+    }
     maven { url "https://www.cursemaven.com" }
     maven { url "https://api.modrinth.com/maven" }
-    maven { url "https://raw.githubusercontent.com/Fuzss/modresources/main/maven" } // NeoForge config api port, needed by ponder
+    maven {
+        url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven"
+        content { includeGroup("fuzs.forgeconfigapiport") }
+    }
     maven { url "https://maven.dragons.plus/releases" } // Dragons Plus Maven
     maven { url "https://maven.ryanhcode.dev/releases" } // RyanHCode Maven - Sable
     maven {
