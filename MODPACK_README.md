@@ -168,6 +168,7 @@ value is ignored.
 The normal server config exposes:
 
 * `enableBulkColoring`
+* `enableAutomatedColoring` controls automatic dye fluid recipes in the Mechanical Mixer and their JEI category. It defaults to `true` and works independently of Bulk Coloring.
 * `enableBulkFreezing`
 * `enableBulkSanding`
 * `enableBulkEnding`

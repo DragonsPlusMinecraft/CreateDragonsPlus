@@ -75,7 +75,7 @@ public abstract class MechanicalMixerBlockEntityMixin extends BasinOperatingBloc
     @Inject(method = "getMatchingRecipes", at = @At("TAIL"))
     private void getMatchingRecipes$checkDyeFluidColoring(CallbackInfoReturnable<List<Recipe<?>>> cir) {
         assert level != null;
-        if (!CDPConfig.features().dyeFluids.get())
+        if (!DyeFluidMixingRecipes.isEnabled())
             return;
         var optionalBasin = getBasin();
         if (optionalBasin.isEmpty())

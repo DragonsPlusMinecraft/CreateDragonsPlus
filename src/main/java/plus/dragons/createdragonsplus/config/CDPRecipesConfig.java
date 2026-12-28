@@ -24,6 +24,9 @@ public class CDPRecipesConfig extends ConfigBase {
     public final ConfigBool enableBulkColoring = b(true,
             "enableBulkColoring",
             Comments.enableBulkColoring);
+    public final ConfigBool enableAutomatedColoring = b(true,
+            "enableAutomatedColoring",
+            Comments.enableAutomatedColoring);
     public final ConfigBool enableBulkFreezing = b(true,
             "enableBulkFreezing",
             Comments.enableBulkFreezing);
@@ -41,6 +44,7 @@ public class CDPRecipesConfig extends ConfigBase {
 
     static class Comments {
         static final String enableBulkColoring = "If Bulk Coloring should be enabled";
+        static final String enableAutomatedColoring = "If Mechanical Mixers should automatically color items with Dye Fluids";
         static final String enableBulkFreezing = "If Bulk Freezing should be enabled";
         static final String enableBulkSanding = "If Bulk Sanding should be enabled";
         static final String enableBulkEnding = "If Bulk Ending should be enabled";
