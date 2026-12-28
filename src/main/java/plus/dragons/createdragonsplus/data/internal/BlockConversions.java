@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -36,6 +37,7 @@ import net.minecraftforge.common.crafting.StrictNBTIngredient;
 import org.slf4j.Logger;
 import plus.dragons.createdragonsplus.common.CDPCommon;
 import plus.dragons.createdragonsplus.common.recipe.UpdateRecipesEvent;
+import plus.dragons.createdragonsplus.common.registry.CDPBlocks;
 
 final class BlockConversions {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -47,6 +49,8 @@ final class BlockConversions {
     }
 
     void add(Block source, Block target) {
+        if (type == AllRecipeTypes.DEPLOYING && source.defaultBlockState().is(CDPBlocks.MOD_TAGS.notApplicableWaxing))
+            return;
         var input = source.asItem();
         var result = target.asItem();
         if (input == Items.AIR || result == Items.AIR || input == result)
@@ -79,9 +83,14 @@ final class BlockConversions {
     }
 
     private List<Ingredient> existingInputs(UpdateRecipesEvent event) {
-        return event.getRecipes(type.getType()).stream()
+        boolean waxing = type == AllRecipeTypes.DEPLOYING;
+        var types = waxing ? Stream.of(type, AllRecipeTypes.ITEM_APPLICATION) : Stream.of(type);
+        var honeycomb = new ItemStack(Items.HONEYCOMB_BLOCK);
+        return types.flatMap(recipeType -> event.getRecipes(recipeType.getType()).stream())
                 .map(Recipe::getIngredients)
-                .filter(ingredients -> !ingredients.isEmpty())
+                .filter(ingredients -> waxing
+                        ? ingredients.size() == 2 && ingredients.get(1).test(honeycomb)
+                        : !ingredients.isEmpty())
                 .map(ingredients -> ingredients.get(0))
                 .toList();
     }

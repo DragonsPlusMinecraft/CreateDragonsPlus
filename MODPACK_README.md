@@ -34,6 +34,8 @@
   extend them without replacing generated data.
 * `create_dragons_plus:not_applicable_for_polishing` excludes blocks from automatic polished-block
   recipes.
+* `create_dragons_plus:not_applicable_for_waxing` excludes unwaxed blocks from automatic
+  Deployer waxing recipes.
 
 ## Fluid Hatch
 
@@ -132,6 +134,16 @@ including named blocks and chests carrying items. The switches
 `recipe/sand_paper_polishing/waxed_blocks` and `recipe/sand_paper_polishing/oxidized_blocks`
 are independent. Disabling wax removal leaves waxed items untouched.
 
+### Deployer Waxing
+
+A Deployer holding a Honeycomb Block can wax a block item without consuming the Honeycomb Block.
+CDP fills gaps in the registered waxable block pairs and skips items with custom NBT. Existing
+Deployer and item application recipes take priority, including recipes that use tags.
+
+Set `recipe/deploying/waxing` to `false` to disable automatic waxing, or add the input block to
+`create_dragons_plus:not_applicable_for_waxing` to exclude specific blocks. Both options preserve
+recipes from Create and data packs.
+
 ## Optional Compatibility
 
 ### Vanilla Backport
@@ -140,6 +152,12 @@ CDP supplements Forge's copper mappings for Vanilla Backport, including copper l
 bars, chains and chests. Sand a waxed weathered copper lantern once to remove its wax,
 then again to obtain an exposed copper lantern. The integration respects the Copper block-set
 and Weathering Lightning Rods switches in `vanillabackport-common.toml`.
+
+### Quark
+
+The Deployer can wax Quark's nine Corundum colors. Each color requires Quark's crafting recipe
+to still turn that color of Corundum and a honeycomb into the matching waxed block. Disabling
+the Corundum module or removing a color's recipe also disables its automatic conversion.
 
 ### Dye Depot
 
@@ -181,8 +199,8 @@ copies the complete potion NBT, and consumes 250 mB.
 
 ### Feature Flags
 
-Feature flags are in the common config and require a restart when changed. The public feature IDs
-are:
+Edit `config/create_dragons_plus-common.toml` and restart after changing feature flags.
+Recipe flags are under `[features.recipe]` and fluid flags are under `[features.fluid]`.
 
 * `fluid/dye`
 * `fluid/dragon_breath`
@@ -194,6 +212,7 @@ are:
 * `recipe/sand_paper_polishing/polished_blocks`
 * `recipe/sand_paper_polishing/oxidized_blocks`
 * `recipe/sand_paper_polishing/waxed_blocks`
+* `recipe/deploying/waxing` defaults to `true`.
 
 Mods depending on a feature may force it enabled or disabled. In that case the corresponding config
 value is ignored.

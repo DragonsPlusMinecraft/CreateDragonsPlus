@@ -41,10 +41,12 @@ import plus.dragons.createdragonsplus.common.kinetics.fan.coloring.ColoringRecip
 import plus.dragons.createdragonsplus.common.kinetics.fan.ending.EndingRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.freezing.FreezingRecipe;
 import plus.dragons.createdragonsplus.common.kinetics.fan.sanding.SandingRecipe;
+import plus.dragons.createdragonsplus.common.recipe.UpdateRecipesEvent;
 
 public class CDPIntegrationContributions {
     private static final List<Consumer<RegisterDyeVariantsEvent>> DYE_VARIANTS = new CopyOnWriteArrayList<>();
     private static final List<CopperCompat> COPPER_COMPATS = new CopyOnWriteArrayList<>();
+    private static final List<WaxingCompat> WAXING_COMPATS = new CopyOnWriteArrayList<>();
     private static final List<ColoringCompat> COLORING_COMPATS = new CopyOnWriteArrayList<>();
     private static final List<StandardFanProcessingCompat<FreezingRecipe>> FREEZING_COMPATS = new CopyOnWriteArrayList<>();
     private static final List<StandardFanProcessingCompat<SandingRecipe>> SANDING_COMPATS = new CopyOnWriteArrayList<>();
@@ -68,6 +70,14 @@ public class CDPIntegrationContributions {
 
     public static void gatherCopperConversions(BiConsumer<Block, Block> waxing, BiConsumer<Block, Block> oxidation) {
         COPPER_COMPATS.forEach(compat -> compat.gather(waxing, oxidation));
+    }
+
+    public static void registerWaxingCompat(WaxingCompat compat) {
+        WAXING_COMPATS.add(compat);
+    }
+
+    public static void gatherWaxingRecipes(UpdateRecipesEvent event, BiConsumer<Block, Block> output) {
+        WAXING_COMPATS.forEach(compat -> compat.gather(event, output));
     }
 
     public static void registerColoringCompat(ColoringCompat compat) {
@@ -234,6 +244,11 @@ public class CDPIntegrationContributions {
     @FunctionalInterface
     public interface CopperCompat {
         void gather(BiConsumer<Block, Block> waxing, BiConsumer<Block, Block> oxidation);
+    }
+
+    @FunctionalInterface
+    public interface WaxingCompat {
+        void gather(UpdateRecipesEvent event, BiConsumer<Block, Block> output);
     }
 
     public interface ColoringCompat {

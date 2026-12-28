@@ -11,6 +11,12 @@ The `vanillabackport` source set supplies missing copper relationships through
 `CDPIntegrationContributions.registerCopperCompat`. Keep the mod's block names and config checks
 in this source set. Build with `-Penable_vanillabackport_integration=false` to omit it.
 
+The `quark` source set contributes Corundum waxing pairs through
+`CDPIntegrationContributions.registerWaxingCompat`. It validates the loaded crafting recipes
+on each data reload. The common generator handles the feature flag, exclusions and conflicts
+with existing recipes. Use `-Penable_quark_integration=false` to omit this integration.
+The published mod does not require Quark.
+
 ## Grouped Ponder tag cards
 
 Use `plus.dragons.createdragonsplus.client.ponder.PonderTagGroups` from

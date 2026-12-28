@@ -227,6 +227,7 @@
   "tag.block.create_dragons_plus.fan_processing_catalysts/ending": "批量终结触媒",
   "tag.block.create_dragons_plus.fan_processing_catalysts/sanding": "批量喷砂触媒",
   "tag.block.create_dragons_plus.not_applicable_for_polishing": "不适用于方块打磨抛光配方",
+  "tag.block.create_dragons_plus.not_applicable_for_waxing": "不适用于机械手自动涂蜡的方块",
   "tag.block.create_dragons_plus.passive_block_freezers": "被动方块冷源",
   "tag.fluid.forge.dragon_breath": "龙息",
   "tag.fluid.forge.dyes": "染料",

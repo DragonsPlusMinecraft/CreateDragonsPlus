@@ -65,6 +65,10 @@ public class CDPFeaturesConfig extends FeaturesConfig {
             true,
             "recipe/sand_paper_polishing/waxed_blocks",
             Comments.generateSandPaperPolishingRecipeForWaxedBlocks);
+    public final ConfigFeature generateDeployingRecipeForWaxing = feature(
+            true,
+            "recipe/deploying/waxing",
+            Comments.generateDeployingRecipeForWaxing);
 
     public CDPFeaturesConfig() {
         super(CDPCommon.ID);
@@ -85,5 +89,6 @@ public class CDPFeaturesConfig extends FeaturesConfig {
         static final String generateSandPaperPolishingRecipeForPolishedBlocks = "If Sand Paper Polishing Recipes for Polished Blocks should be generated";
         static final String generateSandPaperPolishingRecipeForOxidizedBlocks = "If Sand Paper Polishing Recipes for Oxidized Blocks should be generated";
         static final String generateSandPaperPolishingRecipeForWaxedBlocks = "If Sand Paper Polishing Recipes for Waxed Blocks should be generated";
+        static final String generateDeployingRecipeForWaxing = "Generate missing Deployer waxing recipes that keep the Honeycomb Block";
     }
 }

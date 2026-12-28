@@ -228,6 +228,7 @@
   "tag.block.create_dragons_plus.fan_processing_catalysts/ending": "Катализаторы массового эндерирования",
   "tag.block.create_dragons_plus.fan_processing_catalysts/sanding": "Катализаторы массовой полировки",
   "tag.block.create_dragons_plus.not_applicable_for_polishing": "Не подходит для рецпетов автоматической шлифовки блоков",
+  "tag.block.create_dragons_plus.not_applicable_for_waxing": "Excluded from automatic Deployer waxing",
   "tag.block.create_dragons_plus.passive_block_freezers": "Блоки пассивного замораживания",
   "tag.fluid.create_dragons_plus.fan_processing_catalysts/ending": "Катализаторы массового эндерирования",
   "tag.fluid.forge.dragon_breath": "Драконье дыхание",

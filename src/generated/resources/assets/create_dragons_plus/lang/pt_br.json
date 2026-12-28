@@ -228,6 +228,7 @@
   "tag.block.create_dragons_plus.fan_processing_catalysts/ending": "Catalisadores de Finalização em Massa",
   "tag.block.create_dragons_plus.fan_processing_catalysts/sanding": "Catalisadores de Lixamento em Massa",
   "tag.block.create_dragons_plus.not_applicable_for_polishing": "Não aplicável para receita automática de Polimento com Bloco de Lixamento",
+  "tag.block.create_dragons_plus.not_applicable_for_waxing": "Excluded from automatic Deployer waxing",
   "tag.block.create_dragons_plus.passive_block_freezers": "Congeladores de Blocos Passivos",
   "tag.fluid.create_dragons_plus.fan_processing_catalysts/ending": "Catalisadores de Finalização em Massa",
   "tag.fluid.forge.dragon_breath": "Sopro do Dragão",

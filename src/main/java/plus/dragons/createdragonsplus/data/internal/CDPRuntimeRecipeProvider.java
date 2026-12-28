@@ -104,10 +104,10 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
     private static void buildBlockRecipes(UpdateRecipesEvent event) {
         boolean deoxidize = CDPConfig.features().generateSandPaperPolishingRecipeForOxidizedBlocks.get();
         boolean unwax = CDPConfig.features().generateSandPaperPolishingRecipeForWaxedBlocks.get();
-        if (!deoxidize && !unwax)
+        boolean wax = CDPConfig.features().generateDeployingRecipeForWaxing.get();
+        if (!deoxidize && !unwax && !wax)
             return;
 
-        var polishing = new BlockConversions(AllRecipeTypes.SANDPAPER_POLISHING);
         // Mods can replace the forward maps after vanilla has cached their inverses.
         var waxed = new HashMap<>(HoneycombItem.WAX_OFF_BY_BLOCK.get());
         waxed.putAll(HoneycombItem.WAXABLES.get().inverse());
@@ -115,6 +115,21 @@ public class CDPRuntimeRecipeProvider extends RecipeProvider {
         CDPIntegrationContributions.gatherCopperConversions(
                 (bare, coated) -> waxed.putIfAbsent(coated, bare),
                 (previous, next) -> oxidized.putIfAbsent(next, previous));
+        if (wax) {
+            var waxing = new BlockConversions(AllRecipeTypes.DEPLOYING);
+            waxed.forEach((coated, bare) -> waxing.add(bare, coated));
+            CDPIntegrationContributions.gatherWaxingRecipes(event, waxing::add);
+            waxing.generate(event, conversion -> CreateRecipeBuilders.deploying(conversion.id())
+                    .require(conversion.ingredient())
+                    .require(Items.HONEYCOMB_BLOCK)
+                    .toolNotConsumed()
+                    .output(conversion.result())
+                    .build());
+        }
+        if (!deoxidize && !unwax)
+            return;
+
+        var polishing = new BlockConversions(AllRecipeTypes.SANDPAPER_POLISHING);
         for (var block : BuiltInRegistries.BLOCK) {
             var bare = waxed.get(block);
             if (bare != null) {
